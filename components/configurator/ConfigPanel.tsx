@@ -6,16 +6,20 @@ import {
   Droplets,
   Grid3x3,
   Layers,
-  PanelsTopLeft,
+  Maximize2,
   ShowerHead,
   Thermometer,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { grootteMeta } from "@/lib/configurator/defaults";
 import {
   onderdeelLabels,
   onderdeelOrder,
 } from "@/lib/configurator/labels";
-import type { ConfigOnderdeelKey } from "@/lib/configurator/types";
+import type {
+  BadkamerGrootte,
+  ConfigOnderdeelKey,
+} from "@/lib/configurator/types";
 import { useConfigurator } from "./ConfiguratorProvider";
 import { OptionChip, ToggleRow } from "./OptionChip";
 
@@ -25,9 +29,11 @@ const icons: Record<ConfigOnderdeelKey, ReactNode> = {
   wandTegels: <Layers className="h-4 w-4" />,
   douche: <ShowerHead className="h-4 w-4" />,
   bad: <Bath className="h-4 w-4" />,
-  wc: <PanelsTopLeft className="h-4 w-4" />,
+  wc: <Maximize2 className="h-4 w-4 rotate-45" />,
   radiator: <Thermometer className="h-4 w-4" />,
 };
+
+const sizes: BadkamerGrootte[] = ["klein", "middel", "groot"];
 
 function OnderdeelEditor({ onderdeel }: { onderdeel: ConfigOnderdeelKey }) {
   const { config, patchOnderdeel } = useConfigurator();
@@ -214,7 +220,8 @@ function OnderdeelEditor({ onderdeel }: { onderdeel: ConfigOnderdeelKey }) {
 }
 
 export function ConfigPanel() {
-  const { activeOnderdeel, setActiveOnderdeel } = useConfigurator();
+  const { activeOnderdeel, setActiveOnderdeel, config, setGrootte } =
+    useConfigurator();
 
   return (
     <div className="flex flex-col">
@@ -230,6 +237,36 @@ export function ConfigPanel() {
         </p>
       </div>
 
+      <div className="mb-4">
+        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--rc-muted)]">
+          Grootte
+        </p>
+        <div className="grid grid-cols-3 gap-1.5">
+          {sizes.map((size) => {
+            const selected = config.badkamerGrootte === size;
+            return (
+              <button
+                key={size}
+                type="button"
+                onClick={() => setGrootte(size)}
+                className={`rounded-lg border px-2 py-2 text-center transition-colors ${
+                  selected
+                    ? "border-[var(--rc-accent)] bg-[var(--rc-accent-soft)] text-[var(--rc-ink)]"
+                    : "border-[var(--rc-border)] bg-[var(--rc-surface)]/50 text-[var(--rc-muted)] hover:border-[var(--rc-border-strong)]"
+                }`}
+              >
+                <span className="block text-xs font-semibold">
+                  {grootteMeta[size].label}
+                </span>
+                <span className="block text-[10px] opacity-80">
+                  {grootteMeta[size].range}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="mb-4 flex flex-wrap gap-1.5">
         {onderdeelOrder.map((key) => {
           const active = activeOnderdeel === key;
@@ -237,7 +274,7 @@ export function ConfigPanel() {
             <button
               key={key}
               type="button"
-              onClick={() => setActiveOnderdeel(active ? null : key)}
+              onClick={() => setActiveOnderdeel(key)}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-colors ${
                 active
                   ? "border-[var(--rc-accent)] bg-[var(--rc-accent)] text-white"

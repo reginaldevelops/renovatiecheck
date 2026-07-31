@@ -59,8 +59,10 @@ function reducer(state: State, action: Action): State {
         ...state,
         config: { ...state.config, badkamerGrootte: action.grootte },
         step: "ontwerp",
-        activeOnderdeel: state.step === "grootte" ? "wastafel" : state.activeOnderdeel,
-        cameraOverview: false,
+        // Stay in overview after size pick so the whole room is visible.
+        activeOnderdeel:
+          state.step === "grootte" ? null : state.activeOnderdeel,
+        cameraOverview: true,
       };
     case "SET_ACTIVE":
       return {

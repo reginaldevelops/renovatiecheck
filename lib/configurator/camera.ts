@@ -1,78 +1,52 @@
-import type { ConfigOnderdeelKey } from "./types";
+import type { BadkamerGrootte, ConfigOnderdeelKey } from "./types";
 
 export interface CameraPose {
-  rotateY: number;
-  rotateX: number;
-  scale: number;
   x: number;
   y: number;
+  scale: number;
+  /** Subtle tilt only — iso art is 2D. */
+  rotateY: number;
+  rotateX: number;
 }
 
-/** Overview pose — room fills the canvas. */
 export const overviewCamera: CameraPose = {
-  rotateY: -6,
-  rotateX: 10,
-  scale: 1.85,
   x: 0,
-  y: 8,
+  y: 0,
+  scale: 1.55,
+  rotateY: 0,
+  rotateX: 0,
 };
 
-/** Per-part focus: orbit + zoom so you "stand in front of" the object. */
+/** Pan/zoom framing toward each fixture — no heavy 3D orbit. */
 export const cameraByPart: Record<ConfigOnderdeelKey, CameraPose> = {
-  wastafel: {
-    rotateY: 32,
-    rotateX: 12,
-    scale: 2.45,
-    x: 120,
-    y: 55,
-  },
-  douche: {
-    rotateY: 38,
-    rotateX: 8,
-    scale: 2.35,
-    x: 140,
-    y: -30,
-  },
-  bad: {
-    rotateY: -34,
-    rotateX: 14,
-    scale: 2.3,
-    x: -110,
-    y: 70,
-  },
-  wc: {
-    rotateY: -42,
-    rotateX: 10,
-    scale: 2.4,
-    x: -130,
-    y: -5,
-  },
-  radiator: {
-    rotateY: -40,
-    rotateX: 6,
-    scale: 2.35,
-    x: -95,
-    y: -40,
-  },
-  vloerTegels: {
-    rotateY: 0,
-    rotateX: 32,
-    scale: 2.15,
-    x: 0,
-    y: 90,
-  },
-  wandTegels: {
-    rotateY: 18,
-    rotateX: 2,
-    scale: 2.1,
-    x: 30,
-    y: -55,
-  },
+  wastafel: { x: 90, y: 70, scale: 1.9, rotateY: 3, rotateX: 1 },
+  douche: { x: 110, y: -40, scale: 1.88, rotateY: 4, rotateX: 1 },
+  bad: { x: -100, y: 75, scale: 1.85, rotateY: -3, rotateX: 1 },
+  wc: { x: -115, y: 30, scale: 1.92, rotateY: -4, rotateX: 1 },
+  radiator: { x: -80, y: -55, scale: 1.86, rotateY: -3, rotateX: 0 },
+  vloerTegels: { x: 0, y: 85, scale: 1.78, rotateY: 0, rotateX: 2 },
+  wandTegels: { x: 25, y: -60, scale: 1.75, rotateY: 2, rotateX: 0 },
+};
+
+const sizeOverviewScale: Record<BadkamerGrootte, number> = {
+  klein: 0.92,
+  middel: 1,
+  groot: 1.1,
 };
 
 export function cameraFor(
   active: ConfigOnderdeelKey | null,
+  options?: { overview?: boolean; grootte?: BadkamerGrootte },
 ): CameraPose {
-  if (!active) return overviewCamera;
+  const grootte = options?.grootte ?? "middel";
+  const sizeMul = sizeOverviewScale[grootte];
+
+  if (options?.overview || !active) {
+    return {
+      ...overviewCamera,
+      scale: overviewCamera.scale * sizeMul,
+    };
+  }
+
   return cameraByPart[active];
 }
