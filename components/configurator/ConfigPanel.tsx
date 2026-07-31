@@ -1,0 +1,298 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Bath,
+  Droplets,
+  Grid3x3,
+  Layers,
+  PanelsTopLeft,
+  ShowerHead,
+  Thermometer,
+} from "lucide-react";
+import type { ReactNode } from "react";
+import {
+  onderdeelLabels,
+  onderdeelOrder,
+} from "@/lib/configurator/labels";
+import type { ConfigOnderdeelKey } from "@/lib/configurator/types";
+import { useConfigurator } from "./ConfiguratorProvider";
+import { OptionChip, ToggleRow } from "./OptionChip";
+
+const icons: Record<ConfigOnderdeelKey, ReactNode> = {
+  wastafel: <Droplets className="h-4 w-4" />,
+  vloerTegels: <Grid3x3 className="h-4 w-4" />,
+  wandTegels: <Layers className="h-4 w-4" />,
+  douche: <ShowerHead className="h-4 w-4" />,
+  bad: <Bath className="h-4 w-4" />,
+  wc: <PanelsTopLeft className="h-4 w-4" />,
+  radiator: <Thermometer className="h-4 w-4" />,
+};
+
+function OnderdeelEditor({ onderdeel }: { onderdeel: ConfigOnderdeelKey }) {
+  const { config, patchOnderdeel } = useConfigurator();
+  const o = config.onderdelen;
+
+  switch (onderdeel) {
+    case "wastafel":
+      return (
+        <div className="space-y-4">
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--rc-muted)]">
+              Lengte
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {(["60cm", "90cm", "120cm"] as const).map((breedte) => (
+                <OptionChip
+                  key={breedte}
+                  selected={o.wastafel.breedte === breedte}
+                  onClick={() => patchOnderdeel("wastafel", { breedte })}
+                  label={breedte}
+                />
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--rc-muted)]">
+              Design
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <OptionChip
+                selected={o.wastafel.design === "simpel"}
+                onClick={() => patchOnderdeel("wastafel", { design: "simpel" })}
+                label="Simpel"
+                description="Strak meubel, basis"
+              />
+              <OptionChip
+                selected={o.wastafel.design === "luxe"}
+                onClick={() => patchOnderdeel("wastafel", { design: "luxe" })}
+                label="Luxe"
+                description="Premium afwerking"
+              />
+            </div>
+          </div>
+          <ToggleRow
+            label="Inbouwkraan"
+            checked={o.wastafel.inbouwKraan}
+            onChange={(inbouwKraan) =>
+              patchOnderdeel("wastafel", { inbouwKraan })
+            }
+          />
+        </div>
+      );
+    case "vloerTegels":
+      return (
+        <div className="grid gap-2">
+          <OptionChip
+            selected={o.vloerTegels.type === "standaard"}
+            onClick={() => patchOnderdeel("vloerTegels", { type: "standaard" })}
+            label="Standaard"
+            description="Klassieke keramische tegels"
+          />
+          <OptionChip
+            selected={o.vloerTegels.type === "betonlook"}
+            onClick={() => patchOnderdeel("vloerTegels", { type: "betonlook" })}
+            label="Betonlook"
+            description="Moderne, matte uitstraling"
+          />
+          <OptionChip
+            selected={o.vloerTegels.type === "visgraat"}
+            onClick={() => patchOnderdeel("vloerTegels", { type: "visgraat" })}
+            label="Visgraat"
+            description="Premium legpatroon"
+          />
+        </div>
+      );
+    case "wandTegels":
+      return (
+        <div className="grid gap-2">
+          <OptionChip
+            selected={o.wandTegels.hoogte === "deel"}
+            onClick={() => patchOnderdeel("wandTegels", { hoogte: "deel" })}
+            label="Deels"
+            description="Tegels tot ~1,2 m (splashzone)"
+          />
+          <OptionChip
+            selected={o.wandTegels.hoogte === "plafond"}
+            onClick={() => patchOnderdeel("wandTegels", { hoogte: "plafond" })}
+            label="Tot plafond"
+            description="Volledige wandtegels"
+          />
+        </div>
+      );
+    case "douche":
+      return (
+        <div className="space-y-4">
+          <div className="grid gap-2">
+            <OptionChip
+              selected={o.douche.type === "inloopdouche"}
+              onClick={() =>
+                patchOnderdeel("douche", { type: "inloopdouche" })
+              }
+              label="Inloopdouche"
+              description="Open, ruimtelijk gevoel"
+            />
+            <OptionChip
+              selected={o.douche.type === "cabine"}
+              onClick={() => patchOnderdeel("douche", { type: "cabine" })}
+              label="Cabine"
+              description="Compacte douchecabine"
+            />
+          </div>
+          <ToggleRow
+            label="Thermostaatkraan"
+            checked={o.douche.thermostaatkraan}
+            onChange={(thermostaatkraan) =>
+              patchOnderdeel("douche", { thermostaatkraan })
+            }
+          />
+        </div>
+      );
+    case "bad":
+      return (
+        <div className="space-y-4">
+          <ToggleRow
+            label="Bad aanwezig"
+            checked={o.bad.aanwezig}
+            onChange={(aanwezig) => patchOnderdeel("bad", { aanwezig })}
+          />
+          {o.bad.aanwezig && (
+            <div className="grid gap-2">
+              <OptionChip
+                selected={o.bad.type === "inbouw"}
+                onClick={() => patchOnderdeel("bad", { type: "inbouw" })}
+                label="Inbouw"
+                description="Ingetimmerd bad"
+              />
+              <OptionChip
+                selected={o.bad.type === "vrijstaand"}
+                onClick={() => patchOnderdeel("bad", { type: "vrijstaand" })}
+                label="Vrijstaand"
+                description="Statement piece"
+              />
+            </div>
+          )}
+        </div>
+      );
+    case "wc":
+      return (
+        <div className="grid gap-2">
+          <OptionChip
+            selected={o.wc.type === "staand"}
+            onClick={() => patchOnderdeel("wc", { type: "staand" })}
+            label="Staand"
+            description="Klassiek toilet"
+          />
+          <OptionChip
+            selected={o.wc.type === "hangend"}
+            onClick={() => patchOnderdeel("wc", { type: "hangend" })}
+            label="Hangend"
+            description="Inbouwreservoir, makkelijk schoon"
+          />
+        </div>
+      );
+    case "radiator":
+      return (
+        <div className="grid gap-2">
+          <OptionChip
+            selected={o.radiator.type === "standaard"}
+            onClick={() => patchOnderdeel("radiator", { type: "standaard" })}
+            label="Standaard"
+            description="Functionele paneelradiator"
+          />
+          <OptionChip
+            selected={o.radiator.type === "design"}
+            onClick={() => patchOnderdeel("radiator", { type: "design" })}
+            label="Design"
+            description="Verticale designradiator"
+          />
+        </div>
+      );
+    default:
+      return null;
+  }
+}
+
+export function ConfigPanel() {
+  const { activeOnderdeel, setActiveOnderdeel } = useConfigurator();
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="mb-5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--rc-muted)]">
+          Stap 2 · Onderdelen
+        </p>
+        <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl tracking-tight text-[var(--rc-ink)]">
+          Stel je badkamer samen
+        </h2>
+        <p className="mt-2 text-sm text-[var(--rc-muted)]">
+          Kies links in het model of hieronder per categorie.
+        </p>
+      </div>
+
+      <div className="mb-4 flex flex-wrap gap-2">
+        {onderdeelOrder.map((key) => {
+          const active = activeOnderdeel === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setActiveOnderdeel(active ? null : key)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                active
+                  ? "border-[var(--rc-accent)] bg-[var(--rc-accent)] text-white"
+                  : "border-[var(--rc-border)] bg-white text-[var(--rc-ink)] hover:border-[var(--rc-border-strong)]"
+              }`}
+            >
+              {icons[key]}
+              {onderdeelLabels[key].title}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="min-h-[220px] flex-1 overflow-y-auto rounded-2xl border border-[var(--rc-border)] bg-white p-4">
+        <AnimatePresence mode="wait">
+          {activeOnderdeel ? (
+            <motion.div
+              key={activeOnderdeel}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22 }}
+            >
+              <div className="mb-4 flex items-start gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--rc-accent-soft)] text-[var(--rc-accent)]">
+                  {icons[activeOnderdeel]}
+                </span>
+                <div>
+                  <h3 className="font-semibold text-[var(--rc-ink)]">
+                    {onderdeelLabels[activeOnderdeel].title}
+                  </h3>
+                  <p className="text-sm text-[var(--rc-muted)]">
+                    {onderdeelLabels[activeOnderdeel].hint}
+                  </p>
+                </div>
+              </div>
+              <OnderdeelEditor onderdeel={activeOnderdeel} />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="empty"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex h-full min-h-[180px] flex-col items-center justify-center text-center"
+            >
+              <p className="text-sm font-medium text-[var(--rc-ink)]">
+                Selecteer een onderdeel
+              </p>
+              <p className="mt-1 max-w-[220px] text-xs text-[var(--rc-muted)]">
+                Tip: klik op de wastafel, douche of tegels in het 3D-model.
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
