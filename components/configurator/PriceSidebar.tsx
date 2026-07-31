@@ -23,9 +23,9 @@ export function PriceSidebar() {
   const rows = [
     { label: "Materialen", amount: price.materialen },
     { label: "Tegelwerk", amount: price.tegelwerk },
-    { label: "Loodgieterswerk", amount: price.loodgieterswerk },
+    { label: "Loodgieter", amount: price.loodgieterswerk },
     {
-      label: `Uurloon (${price.uren}u × €${price.uurtarief})`,
+      label: `Uurloon (${price.uren}u)`,
       amount: price.arbeid,
     },
   ];
@@ -69,22 +69,21 @@ export function PriceSidebar() {
   }
 
   return (
-    <aside className="sticky top-4 rounded-2xl border border-[var(--rc-border)] bg-white p-5 shadow-[0_16px_40px_-28px_rgba(26,35,50,0.45)]">
+    <div>
       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--rc-muted)]">
-        Prijsindicatie · Rotterdam
+        Prijs · Rotterdam
       </p>
-      <p className="mt-2 text-sm text-[var(--rc-muted)]">Geschatte marktprijs</p>
-      <p className="mt-1 font-[family-name:var(--font-display)] text-2xl tracking-tight text-[var(--rc-ink)] sm:text-[1.7rem]">
+      <p className="mt-1.5 font-[family-name:var(--font-display)] text-[1.35rem] leading-tight tracking-tight text-[var(--rc-ink)]">
         <AnimatedEuro value={price.min} />
-        <span className="mx-1.5 text-[var(--rc-muted)]">–</span>
+        <span className="mx-1 text-[var(--rc-muted)]">–</span>
         <AnimatedEuro value={price.max} />
       </p>
 
-      <div className="mt-5 space-y-2.5 border-t border-[var(--rc-border)] pt-4">
+      <div className="mt-3 space-y-1.5">
         {rows.map((row) => (
           <div
             key={row.label}
-            className="flex items-center justify-between text-sm"
+            className="flex items-center justify-between text-xs"
           >
             <span className="text-[var(--rc-muted)]">{row.label}</span>
             <span className="font-medium tabular-nums text-[var(--rc-ink)]">
@@ -92,7 +91,7 @@ export function PriceSidebar() {
             </span>
           </div>
         ))}
-        <div className="flex items-center justify-between border-t border-dashed border-[var(--rc-border)] pt-3 text-sm">
+        <div className="flex items-center justify-between border-t border-dashed border-[var(--rc-border)] pt-2 text-xs">
           <span className="font-semibold text-[var(--rc-ink)]">Subtotaal</span>
           <span className="font-semibold tabular-nums text-[var(--rc-ink)]">
             {formatEuro(price.subtotaal)}
@@ -100,29 +99,24 @@ export function PriceSidebar() {
         </div>
       </div>
 
-      <p className="mt-4 text-[11px] leading-relaxed text-[var(--rc-muted)]">
-        Inclusief arbeid & materialen. Bandbreedte ±12% op basis van lokale
-        offertes. Geen vervanging van een bouwkundige inspectie.
-      </p>
-
-      <div className="mt-5 grid gap-2">
+      <div className="mt-4 grid gap-2">
         <button
           type="button"
           onClick={handleOfferte}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--rc-accent)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--rc-accent-hover)]"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--rc-accent)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--rc-accent-hover)]"
         >
-          <Send className="h-4 w-4" />
+          <Send className="h-3.5 w-3.5" />
           Offerte aanvragen
         </button>
         <button
           type="button"
           onClick={handleExport}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[var(--rc-border)] bg-white px-4 text-sm font-medium text-[var(--rc-ink)] transition-colors hover:bg-[var(--rc-surface)]"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[var(--rc-border)] bg-white px-4 text-sm font-medium text-[var(--rc-ink)] transition-colors hover:bg-white/80"
         >
-          <FileDown className="h-4 w-4" />
-          Specificatie exporteren
+          <FileDown className="h-3.5 w-3.5" />
+          Exporteer specificatie
         </button>
       </div>
-    </aside>
+    </div>
   );
 }

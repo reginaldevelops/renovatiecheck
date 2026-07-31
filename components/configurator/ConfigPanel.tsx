@@ -217,20 +217,20 @@ export function ConfigPanel() {
   const { activeOnderdeel, setActiveOnderdeel } = useConfigurator();
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="mb-5">
+    <div className="flex flex-col">
+      <div className="mb-4">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--rc-muted)]">
           Stap 2 · Onderdelen
         </p>
-        <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl tracking-tight text-[var(--rc-ink)]">
-          Stel je badkamer samen
+        <h2 className="mt-1 font-[family-name:var(--font-display)] text-xl tracking-tight text-[var(--rc-ink)]">
+          Bewerk selectie
         </h2>
-        <p className="mt-2 text-sm text-[var(--rc-muted)]">
-          Kies links in het model of hieronder per categorie.
+        <p className="mt-1.5 text-sm text-[var(--rc-muted)]">
+          Klik in het ontwerp of kies hieronder.
         </p>
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-wrap gap-1.5">
         {onderdeelOrder.map((key) => {
           const active = activeOnderdeel === key;
           return (
@@ -238,10 +238,10 @@ export function ConfigPanel() {
               key={key}
               type="button"
               onClick={() => setActiveOnderdeel(active ? null : key)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-colors ${
                 active
                   ? "border-[var(--rc-accent)] bg-[var(--rc-accent)] text-white"
-                  : "border-[var(--rc-border)] bg-white text-[var(--rc-ink)] hover:border-[var(--rc-border-strong)]"
+                  : "border-[var(--rc-border)] bg-[var(--rc-surface)]/60 text-[var(--rc-ink)] hover:border-[var(--rc-border-strong)]"
               }`}
             >
               {icons[key]}
@@ -251,7 +251,7 @@ export function ConfigPanel() {
         })}
       </div>
 
-      <div className="min-h-[220px] flex-1 overflow-y-auto rounded-2xl border border-[var(--rc-border)] bg-white p-4">
+      <div className="rounded-xl border border-[var(--rc-border)] bg-[var(--rc-surface)]/40 p-3.5">
         <AnimatePresence mode="wait">
           {activeOnderdeel ? (
             <motion.div
@@ -261,15 +261,15 @@ export function ConfigPanel() {
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.22 }}
             >
-              <div className="mb-4 flex items-start gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--rc-accent-soft)] text-[var(--rc-accent)]">
+              <div className="mb-3 flex items-start gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--rc-accent-soft)] text-[var(--rc-accent)]">
                   {icons[activeOnderdeel]}
                 </span>
                 <div>
-                  <h3 className="font-semibold text-[var(--rc-ink)]">
+                  <h3 className="text-sm font-semibold text-[var(--rc-ink)]">
                     {onderdeelLabels[activeOnderdeel].title}
                   </h3>
-                  <p className="text-sm text-[var(--rc-muted)]">
+                  <p className="text-xs text-[var(--rc-muted)]">
                     {onderdeelLabels[activeOnderdeel].hint}
                   </p>
                 </div>
@@ -281,13 +281,13 @@ export function ConfigPanel() {
               key="empty"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="flex h-full min-h-[180px] flex-col items-center justify-center text-center"
+              className="flex min-h-[120px] flex-col items-center justify-center py-6 text-center"
             >
               <p className="text-sm font-medium text-[var(--rc-ink)]">
                 Selecteer een onderdeel
               </p>
-              <p className="mt-1 max-w-[220px] text-xs text-[var(--rc-muted)]">
-                Tip: klik op de wastafel, douche of tegels in het 3D-model.
+              <p className="mt-1 max-w-[200px] text-xs text-[var(--rc-muted)]">
+                Tip: klik op wastafel, douche of tegels in het live ontwerp.
               </p>
             </motion.div>
           )}

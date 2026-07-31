@@ -12,56 +12,44 @@ function ConfiguratorInner() {
   const { step, reset } = useConfigurator();
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--rc-accent)]">
-            Badkamer ontwerper
-          </p>
-          <h1 className="mt-1 font-[family-name:var(--font-display)] text-4xl tracking-tight text-[var(--rc-ink)] sm:text-5xl">
-            RenovatieCheck
-          </h1>
-          <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-[var(--rc-muted)]">
-            Ontwerp je badkamer visueel en zie direct een realistische
-            prijsindicatie voor Rotterdam.
-          </p>
-        </div>
+    <div className="flex h-[calc(100dvh-4rem)] min-h-0 w-full flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
+      {/* Main canvas — design program stage */}
+      <section className="relative min-h-[58vh] flex-1 lg:min-h-0">
+        <BathroomScene />
+
         {step === "ontwerp" && (
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--rc-border)] bg-white px-3.5 py-2 text-sm font-medium text-[var(--rc-ink)] hover:bg-[var(--rc-surface)]"
+            className="absolute bottom-4 left-4 z-20 inline-flex items-center gap-2 rounded-xl border border-[var(--rc-border)] bg-white/90 px-3 py-2 text-xs font-medium text-[var(--rc-ink)] shadow-sm backdrop-blur hover:bg-white"
           >
-            <RotateCcw className="h-4 w-4" />
-            Opnieuw beginnen
+            <RotateCcw className="h-3.5 w-3.5" />
+            Opnieuw
           </button>
         )}
-      </div>
+      </section>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.9fr)_280px]">
-        <div className="min-h-[480px] lg:sticky lg:top-4 lg:self-start">
-          <BathroomScene />
-        </div>
-
-        <div className="min-h-[420px] rounded-2xl border border-[var(--rc-border)] bg-[var(--rc-surface)]/70 p-5 sm:p-6">
+      {/* Details sidebar */}
+      <aside className="flex w-full shrink-0 flex-col border-t border-[var(--rc-border)] bg-white lg:w-[360px] lg:border-l lg:border-t-0 xl:w-[380px]">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
           <AnimatePresence mode="wait">
             {step === "grootte" ? (
               <motion.div
                 key="grootte"
-                initial={{ opacity: 0, x: 12 }}
+                initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -12 }}
-                transition={{ duration: 0.28 }}
+                exit={{ opacity: 0, x: -8 }}
+                transition={{ duration: 0.22 }}
               >
                 <SizeStep />
               </motion.div>
             ) : (
               <motion.div
                 key="ontwerp"
-                initial={{ opacity: 0, x: 12 }}
+                initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -12 }}
-                transition={{ duration: 0.28 }}
+                exit={{ opacity: 0, x: -8 }}
+                transition={{ duration: 0.22 }}
               >
                 <ConfigPanel />
               </motion.div>
@@ -69,10 +57,10 @@ function ConfiguratorInner() {
           </AnimatePresence>
         </div>
 
-        <div className="lg:sticky lg:top-4">
+        <div className="shrink-0 border-t border-[var(--rc-border)] bg-[var(--rc-surface)]/40 p-4 sm:p-5">
           <PriceSidebar />
         </div>
-      </div>
+      </aside>
     </div>
   );
 }

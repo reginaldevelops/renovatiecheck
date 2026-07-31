@@ -31,9 +31,9 @@ export default function RootLayout({
       lang="nl"
       className={`${body.variable} ${display.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-[family-name:var(--font-body)]">
+      <body className="flex h-full min-h-dvh flex-col overflow-hidden font-[family-name:var(--font-body)]">
         <Header />
-        <main className="flex-1">{children}</main>
+        <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
       </body>
     </html>
   );

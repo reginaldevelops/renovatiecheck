@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Maximize2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { grootteMeta } from "@/lib/configurator/defaults";
 import type { BadkamerGrootte } from "@/lib/configurator/types";
 import { useConfigurator } from "./ConfiguratorProvider";
@@ -12,22 +12,20 @@ export function SizeStep() {
   const { config, setGrootte } = useConfigurator();
 
   return (
-    <div className="flex h-full flex-col justify-center px-1 py-6">
-      <div className="mb-8">
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--rc-border)] bg-white px-3 py-1 text-xs font-medium text-[var(--rc-muted)]">
-          <Maximize2 className="h-3.5 w-3.5" />
-          Stap 1 van 2
-        </div>
-        <h2 className="font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--rc-ink)] sm:text-4xl">
+    <div className="flex flex-col">
+      <div className="mb-5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--rc-muted)]">
+          Stap 1 · Grootte
+        </p>
+        <h2 className="mt-1 font-[family-name:var(--font-display)] text-xl tracking-tight text-[var(--rc-ink)]">
           Hoe groot is je badkamer?
         </h2>
-        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[var(--rc-muted)]">
-          We schalen het 3D-ontwerp en de prijsindicatie mee op basis van
-          lokale Rotterdamse marktdata (2026).
+        <p className="mt-2 text-sm leading-relaxed text-[var(--rc-muted)]">
+          Het live ontwerp en de prijsindicatie schalen mee.
         </p>
       </div>
 
-      <div className="grid gap-3">
+      <div className="grid gap-2.5">
         {sizes.map((size, index) => {
           const meta = grootteMeta[size];
           const selected = config.badkamerGrootte === size;
@@ -35,37 +33,37 @@ export function SizeStep() {
             <motion.button
               key={size}
               type="button"
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.06, duration: 0.35 }}
+              transition={{ delay: index * 0.05, duration: 0.3 }}
               onClick={() => setGrootte(size)}
-              className={`group flex items-center justify-between rounded-2xl border px-5 py-4 text-left transition-all ${
+              className={`group flex items-center justify-between rounded-xl border px-3.5 py-3.5 text-left transition-all ${
                 selected
-                  ? "border-[var(--rc-accent)] bg-[var(--rc-accent-soft)] shadow-[0_10px_30px_-18px_rgba(31,138,112,0.55)]"
-                  : "border-[var(--rc-border)] bg-white hover:border-[var(--rc-border-strong)] hover:bg-[var(--rc-surface)]"
+                  ? "border-[var(--rc-accent)] bg-[var(--rc-accent-soft)]"
+                  : "border-[var(--rc-border)] bg-[var(--rc-surface)]/50 hover:border-[var(--rc-border-strong)] hover:bg-[var(--rc-surface)]"
               }`}
             >
               <div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-lg font-semibold text-[var(--rc-ink)]">
+                  <span className="text-[15px] font-semibold text-[var(--rc-ink)]">
                     {meta.label}
                   </span>
-                  <span className="text-sm text-[var(--rc-muted)]">
+                  <span className="text-xs text-[var(--rc-muted)]">
                     {meta.range}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-[var(--rc-muted)]">
+                <p className="mt-0.5 text-xs text-[var(--rc-muted)]">
                   {meta.description}
                 </p>
               </div>
               <span
-                className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+                className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
                   selected
                     ? "bg-[var(--rc-accent)] text-white"
-                    : "bg-[var(--rc-surface)] text-[var(--rc-muted)] group-hover:bg-[var(--rc-ink)] group-hover:text-white"
+                    : "bg-white text-[var(--rc-muted)] group-hover:bg-[var(--rc-ink)] group-hover:text-white"
                 }`}
               >
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </motion.button>
           );

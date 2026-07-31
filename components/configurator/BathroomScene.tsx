@@ -83,10 +83,20 @@ export function BathroomScene() {
   const glowOpacity = (key: ConfigOnderdeelKey) => (isActive(key) ? 0.35 : 0);
 
   return (
-    <div className="relative flex h-full min-h-[420px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-[var(--rc-border)] bg-[linear-gradient(165deg,#eef3f6_0%,#f8fafb_45%,#e7eef3_100%)] shadow-[0_1px_0_rgba(26,35,50,0.04),0_20px_50px_-28px_rgba(26,35,50,0.35)]">
-      <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_20%_20%,rgba(31,138,112,0.12),transparent_40%),radial-gradient(circle_at_80%_10%,rgba(70,110,140,0.1),transparent_35%)]" />
+    <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[linear-gradient(165deg,#e8eef3_0%,#f5f8fa_42%,#dde6ee_100%)]">
+      <div className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(circle_at_30%_20%,rgba(31,138,112,0.14),transparent_42%),radial-gradient(circle_at_75%_15%,rgba(70,110,140,0.12),transparent_38%),radial-gradient(circle_at_50%_100%,rgba(26,35,50,0.06),transparent_45%)]" />
 
-      <div className="absolute left-5 top-5 z-10 flex flex-col gap-1">
+      {/* Subtle design-grid like a studio canvas */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.35]"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(26,35,50,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(26,35,50,0.04) 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
+        }}
+      />
+
+      <div className="absolute left-5 top-5 z-10 flex flex-col gap-1 rounded-xl border border-white/60 bg-white/70 px-3.5 py-2.5 shadow-sm backdrop-blur-md">
         <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--rc-muted)]">
           Live ontwerp
         </span>
@@ -98,15 +108,15 @@ export function BathroomScene() {
       <AnimatePresence mode="wait">
         <motion.div
           key={`${badkamerGrootte}-${step}`}
-          initial={{ opacity: 0, y: 12, scale: 0.97 }}
+          initial={{ opacity: 0, y: 16, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -8, scale: 0.98 }}
+          exit={{ opacity: 0, y: -10, scale: 0.98 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-[1] w-full max-w-[640px] px-4 py-8"
+          className="relative z-[1] flex h-full w-full max-w-[980px] items-center justify-center px-4 py-6 sm:px-8 lg:px-10"
         >
           <svg
             viewBox="0 0 640 480"
-            className="mx-auto h-auto w-full drop-shadow-[0_30px_40px_rgba(26,35,50,0.12)]"
+            className="mx-auto h-full max-h-[min(72vh,720px)] w-full drop-shadow-[0_40px_60px_rgba(26,35,50,0.16)]"
             role="img"
             aria-label="Interactieve isometrische badkamer"
           >
@@ -574,8 +584,8 @@ export function BathroomScene() {
         </motion.div>
       </AnimatePresence>
 
-      <p className="absolute bottom-4 left-0 right-0 text-center text-xs text-[var(--rc-muted)]">
-        Klik op een onderdeel in de badkamer om te configureren
+      <p className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/50 bg-white/75 px-3.5 py-1.5 text-xs text-[var(--rc-muted)] shadow-sm backdrop-blur-md">
+        Klik op een onderdeel om te bewerken
       </p>
     </div>
   );
