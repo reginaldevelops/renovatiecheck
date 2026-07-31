@@ -62,18 +62,23 @@ const ConfiguratorContext = createContext<ConfiguratorContextValue | null>(
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
-    case "SET_GROOTTE":
+    case "SET_GROOTTE": {
+      const next = normalizeConfig({
+        ...state.config,
+        badkamerGrootte: action.grootte,
+      });
+      let active =
+        state.step === "grootte" ? null : state.activeOnderdeel;
+      if (active === "douche" && !next.onderdelen.douche.aanwezig) active = null;
+      if (active === "bad" && !next.onderdelen.bad.aanwezig) active = null;
       return {
         ...state,
-        config: normalizeConfig({
-          ...state.config,
-          badkamerGrootte: action.grootte,
-        }),
+        config: next,
         step: "ontwerp",
-        activeOnderdeel:
-          state.step === "grootte" ? null : state.activeOnderdeel,
+        activeOnderdeel: active,
         cameraOverview: true,
       };
+    }
     case "SET_OPSTELLING": {
       const next = normalizeConfig({
         ...state.config,

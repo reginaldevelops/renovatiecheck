@@ -2,7 +2,7 @@
 
 import { motion, useSpring, useTransform } from "framer-motion";
 import { FileDown, Send } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { formatEuro } from "@/lib/configurator/pricing";
 import { useConfigurator } from "./ConfiguratorProvider";
 
@@ -17,8 +17,32 @@ function AnimatedEuro({ value }: { value: number }) {
   return <motion.span>{display}</motion.span>;
 }
 
+interface MarketBand {
+  min: number;
+  max: number;
+  median: number;
+  n: number;
+  source: string;
+}
+
 export function PriceSidebar() {
   const { price, config } = useConfigurator();
+  const [market, setMarket] = useState<MarketBand | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/offertes/stats")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.badkamer) setMarket(data.badkamer);
+      })
+      .catch(() => {
+        /* offline / empty db */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const rows = [
     { label: "Materialen", amount: price.materialen },
@@ -99,6 +123,20 @@ export function PriceSidebar() {
           </span>
         </div>
       </div>
+
+      {market && (
+        <div className="mt-3 rounded-lg border border-[var(--rc-border)] bg-white/70 px-3 py-2">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--rc-muted)]">
+            Marktband r/Offertes
+          </p>
+          <p className="mt-0.5 text-xs font-medium tabular-nums text-[var(--rc-ink)]">
+            {formatEuro(market.min)} – {formatEuro(market.max)}
+          </p>
+          <p className="mt-0.5 text-[10px] text-[var(--rc-muted)]">
+            mediaan {formatEuro(market.median)} · n={market.n}
+          </p>
+        </div>
+      )}
 
       <div className="mt-4 grid gap-2">
         <button

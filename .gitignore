@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# sqlite sidecars (commit the main .sqlite seed)
+data/*.sqlite-wal
+data/*.sqlite-shm

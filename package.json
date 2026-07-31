@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "offertes:ingest": "node --experimental-sqlite scripts/ingest-offertes.mjs",
+    "offertes:ingest:quick": "node --experimental-sqlite scripts/ingest-offertes.mjs --pages=3 --comments=20"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",
