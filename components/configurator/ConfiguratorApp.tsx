@@ -14,7 +14,7 @@ function ConfiguratorInner() {
   return (
     <div className="flex h-[calc(100dvh-4rem)] min-h-0 w-full flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
       {/* Main canvas — design program stage */}
-      <section className="relative min-h-[58vh] flex-1 lg:min-h-0">
+      <section className="relative min-h-[62vh] flex-1 overflow-hidden lg:min-h-0">
         <BathroomScene />
 
         {step === "ontwerp" && (

@@ -20,23 +20,27 @@ import type {
 type Action =
   | { type: "SET_GROOTTE"; grootte: BadkamerGrootte }
   | { type: "SET_ACTIVE"; key: ConfigOnderdeelKey | null }
+  | { type: "SET_CAMERA_OVERVIEW"; value: boolean }
   | { type: "PATCH_ONDERDEEL"; key: ConfigOnderdeelKey; patch: Partial<OnderdelenConfig[ConfigOnderdeelKey]> }
   | { type: "RESET" };
 
 interface State {
   config: BadkamerConfig;
   activeOnderdeel: ConfigOnderdeelKey | null;
+  cameraOverview: boolean;
   step: "grootte" | "ontwerp";
 }
 
 interface ConfiguratorContextValue {
   config: BadkamerConfig;
   activeOnderdeel: ConfigOnderdeelKey | null;
+  cameraOverview: boolean;
   step: "grootte" | "ontwerp";
   price: PriceBreakdown;
   setGrootte: (grootte: BadkamerGrootte) => void;
   startOntwerp: () => void;
   setActiveOnderdeel: (key: ConfigOnderdeelKey | null) => void;
+  setCameraOverview: (value: boolean) => void;
   patchOnderdeel: <K extends ConfigOnderdeelKey>(
     key: K,
     patch: Partial<OnderdelenConfig[K]>,
@@ -56,9 +60,16 @@ function reducer(state: State, action: Action): State {
         config: { ...state.config, badkamerGrootte: action.grootte },
         step: "ontwerp",
         activeOnderdeel: state.step === "grootte" ? "wastafel" : state.activeOnderdeel,
+        cameraOverview: false,
       };
     case "SET_ACTIVE":
-      return { ...state, activeOnderdeel: action.key };
+      return {
+        ...state,
+        activeOnderdeel: action.key,
+        cameraOverview: false,
+      };
+    case "SET_CAMERA_OVERVIEW":
+      return { ...state, cameraOverview: action.value };
     case "PATCH_ONDERDEEL":
       return {
         ...state,
@@ -77,6 +88,7 @@ function reducer(state: State, action: Action): State {
       return {
         config: defaultConfig,
         activeOnderdeel: null,
+        cameraOverview: false,
         step: "grootte",
       };
     default:
@@ -88,6 +100,7 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, {
     config: defaultConfig,
     activeOnderdeel: null,
+    cameraOverview: false,
     step: "grootte" as const,
   });
 
@@ -100,6 +113,7 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
     () => ({
       config: state.config,
       activeOnderdeel: state.activeOnderdeel,
+      cameraOverview: state.cameraOverview,
       step: state.step,
       price,
       setGrootte: (grootte) => dispatch({ type: "SET_GROOTTE", grootte }),
@@ -109,6 +123,8 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
           grootte: state.config.badkamerGrootte,
         }),
       setActiveOnderdeel: (key) => dispatch({ type: "SET_ACTIVE", key }),
+      setCameraOverview: (value) =>
+        dispatch({ type: "SET_CAMERA_OVERVIEW", value }),
       patchOnderdeel: (key, patch) =>
         dispatch({ type: "PATCH_ONDERDEEL", key, patch }),
       reset: () => dispatch({ type: "RESET" }),
