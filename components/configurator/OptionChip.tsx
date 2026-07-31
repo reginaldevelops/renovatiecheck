@@ -7,6 +7,7 @@ interface OptionChipProps {
   onClick: () => void;
   label: string;
   description?: string;
+  disabled?: boolean;
 }
 
 export function OptionChip({
@@ -14,15 +15,19 @@ export function OptionChip({
   onClick,
   label,
   description,
+  disabled = false,
 }: OptionChipProps) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       className={`relative w-full rounded-xl border px-3.5 py-3 text-left transition-colors ${
-        selected
-          ? "border-[var(--rc-accent)] bg-[var(--rc-accent-soft)]"
-          : "border-[var(--rc-border)] bg-white hover:border-[var(--rc-border-strong)] hover:bg-[var(--rc-surface)]"
+        disabled
+          ? "cursor-not-allowed border-[var(--rc-border)] bg-[var(--rc-surface)]/40 opacity-45"
+          : selected
+            ? "border-[var(--rc-accent)] bg-[var(--rc-accent-soft)]"
+            : "border-[var(--rc-border)] bg-white hover:border-[var(--rc-border-strong)] hover:bg-[var(--rc-surface)]"
       }`}
     >
       {selected && (

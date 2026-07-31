@@ -16,24 +16,31 @@ export const roomSize: Record<
   BadkamerGrootte,
   { width: number; depth: number; height: number }
 > = {
-  klein: { width: 2.2, depth: 2.0, height: 2.45 },
-  middel: { width: 2.8, depth: 2.4, height: 2.45 },
-  groot: { width: 3.4, depth: 2.9, height: 2.45 },
+  klein: { width: 2.3, depth: 2.1, height: 2.45 },
+  middel: { width: 2.9, depth: 2.5, height: 2.45 },
+  groot: { width: 3.6, depth: 3.0, height: 2.45 },
 };
 
-export function overviewCamera(grootte: BadkamerGrootte): CameraTarget {
-  const { width, depth } = roomSize[grootte];
+function pullBack(position: Vec3, lookAt: Vec3, factor: number): Vec3 {
   return {
-    position: {
-      x: width * 0.55,
-      y: 2.15,
-      z: depth * 0.95,
-    },
-    lookAt: { x: 0, y: 0.95, z: -depth * 0.05 },
+    x: lookAt.x + (position.x - lookAt.x) * factor,
+    y: lookAt.y + (position.y - lookAt.y) * factor,
+    z: lookAt.z + (position.z - lookAt.z) * factor,
   };
 }
 
-/** Stand in front of each fixture — positions relative to room center. */
+export function overviewCamera(grootte: BadkamerGrootte): CameraTarget {
+  const { width, depth } = roomSize[grootte];
+  const lookAt = { x: 0, y: 0.95, z: -depth * 0.02 };
+  const position = {
+    x: width * 0.62,
+    y: 2.35,
+    z: depth * 1.15,
+  };
+  return { position, lookAt };
+}
+
+/** Stand in front of each fixture — intentionally a bit pulled back. */
 export function focusCamera(
   key: ConfigOnderdeelKey,
   grootte: BadkamerGrootte,
@@ -43,43 +50,44 @@ export function focusCamera(
   const back = -depth / 2;
   const right = width / 2;
 
+  let lookAt: Vec3;
+  let position: Vec3;
+
   switch (key) {
     case "wastafel":
-      return {
-        position: { x: left + 1.15, y: 1.35, z: 0.35 },
-        lookAt: { x: left + 0.15, y: 0.95, z: 0.15 },
-      };
+      lookAt = { x: left + 0.2, y: 0.95, z: depth * 0.12 };
+      position = { x: left + 1.45, y: 1.45, z: depth * 0.22 };
+      break;
     case "douche":
-      return {
-        position: { x: left + 1.35, y: 1.55, z: back + 1.4 },
-        lookAt: { x: left + 0.45, y: 1.2, z: back + 0.4 },
-      };
+      lookAt = { x: left + 0.5, y: 1.15, z: back + 0.5 };
+      position = { x: left + 1.7, y: 1.65, z: back + 1.7 };
+      break;
     case "bad":
-      return {
-        position: { x: 0.35, y: 1.4, z: depth * 0.35 },
-        lookAt: { x: right * 0.25, y: 0.45, z: 0.05 },
-      };
+      lookAt = { x: right * 0.2, y: 0.45, z: 0 };
+      position = { x: 0.2, y: 1.55, z: depth * 0.55 };
+      break;
     case "wc":
-      return {
-        position: { x: right - 0.35, y: 1.35, z: back + 1.35 },
-        lookAt: { x: right - 0.55, y: 0.7, z: back + 0.25 },
-      };
+      lookAt = { x: right - 0.5, y: 0.7, z: back + 0.35 };
+      position = { x: right - 0.2, y: 1.45, z: back + 1.65 };
+      break;
     case "radiator":
-      return {
-        position: { x: right - 1.2, y: 1.45, z: 0.2 },
-        lookAt: { x: right - 0.05, y: 1.15, z: -0.1 },
-      };
+      lookAt = { x: right - 0.05, y: 1.1, z: 0 };
+      position = { x: right - 1.45, y: 1.5, z: 0.35 };
+      break;
     case "vloerTegels":
-      return {
-        position: { x: 0.2, y: 2.6, z: depth * 0.55 },
-        lookAt: { x: 0, y: 0, z: 0 },
-      };
+      lookAt = { x: 0, y: 0, z: 0 };
+      position = { x: 0.3, y: 2.9, z: depth * 0.7 };
+      break;
     case "wandTegels":
-      return {
-        position: { x: width * 0.15, y: height * 0.55, z: depth * 0.7 },
-        lookAt: { x: 0, y: height * 0.45, z: back + 0.2 },
-      };
+      lookAt = { x: 0, y: height * 0.45, z: back + 0.2 };
+      position = { x: width * 0.2, y: height * 0.55, z: depth * 0.85 };
+      break;
     default:
       return overviewCamera(grootte);
   }
+
+  return {
+    position: pullBack(position, lookAt, 1.35),
+    lookAt,
+  };
 }

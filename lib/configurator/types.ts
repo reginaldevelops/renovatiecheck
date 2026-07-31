@@ -1,5 +1,8 @@
 export type BadkamerGrootte = "klein" | "middel" | "groot";
 
+/** Wet-area layout: small rooms cannot combine bath + shower. */
+export type NatteCelOpstelling = "douche" | "bad" | "beide";
+
 export type WastafelBreedte = "60cm" | "90cm" | "120cm";
 export type WastafelDesign = "simpel" | "luxe";
 export type VloerTegelType = "standaard" | "betonlook" | "visgraat";
@@ -33,6 +36,7 @@ export interface WandTegelsConfig {
 }
 
 export interface DoucheConfig {
+  aanwezig: boolean;
   type: DoucheType;
   thermostaatkraan: boolean;
 }
@@ -43,6 +47,7 @@ export interface BadConfig {
 }
 
 export interface WcConfig {
+  aanwezig: boolean;
   type: WcType;
 }
 
@@ -62,6 +67,7 @@ export interface OnderdelenConfig {
 
 export interface BadkamerConfig {
   badkamerGrootte: BadkamerGrootte;
+  opstelling: NatteCelOpstelling;
   onderdelen: OnderdelenConfig;
 }
 

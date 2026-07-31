@@ -1,7 +1,9 @@
 import type { BadkamerConfig } from "./types";
+import { normalizeConfig } from "./normalize";
 
-export const defaultConfig: BadkamerConfig = {
+export const defaultConfig: BadkamerConfig = normalizeConfig({
   badkamerGrootte: "middel",
+  opstelling: "douche",
   onderdelen: {
     wastafel: {
       breedte: "90cm",
@@ -15,6 +17,7 @@ export const defaultConfig: BadkamerConfig = {
       hoogte: "deel",
     },
     douche: {
+      aanwezig: true,
       type: "inloopdouche",
       thermostaatkraan: true,
     },
@@ -23,13 +26,14 @@ export const defaultConfig: BadkamerConfig = {
       type: "inbouw",
     },
     wc: {
+      aanwezig: true,
       type: "hangend",
     },
     radiator: {
       type: "standaard",
     },
   },
-};
+});
 
 export const grootteMeta = {
   klein: {

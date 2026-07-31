@@ -8,20 +8,27 @@ import {
   type ReactNode,
 } from "react";
 import { defaultConfig } from "@/lib/configurator/defaults";
+import { normalizeConfig } from "@/lib/configurator/normalize";
 import { calculateTotal } from "@/lib/configurator/pricing";
 import type {
   BadkamerConfig,
   BadkamerGrootte,
   ConfigOnderdeelKey,
+  NatteCelOpstelling,
   OnderdelenConfig,
   PriceBreakdown,
 } from "@/lib/configurator/types";
 
 type Action =
   | { type: "SET_GROOTTE"; grootte: BadkamerGrootte }
+  | { type: "SET_OPSTELLING"; opstelling: NatteCelOpstelling }
   | { type: "SET_ACTIVE"; key: ConfigOnderdeelKey | null }
   | { type: "SET_CAMERA_OVERVIEW"; value: boolean }
-  | { type: "PATCH_ONDERDEEL"; key: ConfigOnderdeelKey; patch: Partial<OnderdelenConfig[ConfigOnderdeelKey]> }
+  | {
+      type: "PATCH_ONDERDEEL";
+      key: ConfigOnderdeelKey;
+      patch: Partial<OnderdelenConfig[ConfigOnderdeelKey]>;
+    }
   | { type: "RESET" };
 
 interface State {
@@ -38,6 +45,7 @@ interface ConfiguratorContextValue {
   step: "grootte" | "ontwerp";
   price: PriceBreakdown;
   setGrootte: (grootte: BadkamerGrootte) => void;
+  setOpstelling: (opstelling: NatteCelOpstelling) => void;
   startOntwerp: () => void;
   setActiveOnderdeel: (key: ConfigOnderdeelKey | null) => void;
   setCameraOverview: (value: boolean) => void;
@@ -57,13 +65,30 @@ function reducer(state: State, action: Action): State {
     case "SET_GROOTTE":
       return {
         ...state,
-        config: { ...state.config, badkamerGrootte: action.grootte },
+        config: normalizeConfig({
+          ...state.config,
+          badkamerGrootte: action.grootte,
+        }),
         step: "ontwerp",
-        // Stay in overview after size pick so the whole room is visible.
         activeOnderdeel:
           state.step === "grootte" ? null : state.activeOnderdeel,
         cameraOverview: true,
       };
+    case "SET_OPSTELLING": {
+      const next = normalizeConfig({
+        ...state.config,
+        opstelling: action.opstelling,
+      });
+      let active = state.activeOnderdeel;
+      if (active === "douche" && !next.onderdelen.douche.aanwezig) active = null;
+      if (active === "bad" && !next.onderdelen.bad.aanwezig) active = null;
+      return {
+        ...state,
+        config: next,
+        activeOnderdeel: active,
+        cameraOverview: true,
+      };
+    }
     case "SET_ACTIVE":
       return {
         ...state,
@@ -75,7 +100,7 @@ function reducer(state: State, action: Action): State {
     case "PATCH_ONDERDEEL":
       return {
         ...state,
-        config: {
+        config: normalizeConfig({
           ...state.config,
           onderdelen: {
             ...state.config.onderdelen,
@@ -84,7 +109,7 @@ function reducer(state: State, action: Action): State {
               ...action.patch,
             },
           },
-        },
+        }),
       };
     case "RESET":
       return {
@@ -119,6 +144,8 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
       step: state.step,
       price,
       setGrootte: (grootte) => dispatch({ type: "SET_GROOTTE", grootte }),
+      setOpstelling: (opstelling) =>
+        dispatch({ type: "SET_OPSTELLING", opstelling }),
       startOntwerp: () =>
         dispatch({
           type: "SET_GROOTTE",

@@ -22,11 +22,11 @@ export const onderdeelLabels: Record<
   },
   bad: {
     title: "Bad",
-    hint: "Optioneel, vrijstaand of inbouw",
+    hint: "Inbouw of vrijstaand",
   },
   wc: {
     title: "Toilet",
-    hint: "Staand of hangend",
+    hint: "Optioneel, staand of hangend",
   },
   radiator: {
     title: "Radiator",

@@ -13,12 +13,18 @@ import {
 import type { ReactNode } from "react";
 import { grootteMeta } from "@/lib/configurator/defaults";
 import {
+  allowedOpstellingen,
+  allowedWastafelBreedtes,
+  opstellingMeta,
+} from "@/lib/configurator/layout";
+import {
   onderdeelLabels,
   onderdeelOrder,
 } from "@/lib/configurator/labels";
 import type {
   BadkamerGrootte,
   ConfigOnderdeelKey,
+  NatteCelOpstelling,
 } from "@/lib/configurator/types";
 import { useConfigurator } from "./ConfiguratorProvider";
 import { OptionChip, ToggleRow } from "./OptionChip";
@@ -38,6 +44,10 @@ const sizes: BadkamerGrootte[] = ["klein", "middel", "groot"];
 function OnderdeelEditor({ onderdeel }: { onderdeel: ConfigOnderdeelKey }) {
   const { config, patchOnderdeel } = useConfigurator();
   const o = config.onderdelen;
+  const breedtes = allowedWastafelBreedtes(
+    config.badkamerGrootte,
+    config.opstelling,
+  );
 
   switch (onderdeel) {
     case "wastafel":
@@ -48,15 +58,26 @@ function OnderdeelEditor({ onderdeel }: { onderdeel: ConfigOnderdeelKey }) {
               Lengte
             </p>
             <div className="grid grid-cols-3 gap-2">
-              {(["60cm", "90cm", "120cm"] as const).map((breedte) => (
-                <OptionChip
-                  key={breedte}
-                  selected={o.wastafel.breedte === breedte}
-                  onClick={() => patchOnderdeel("wastafel", { breedte })}
-                  label={breedte}
-                />
-              ))}
+              {(["60cm", "90cm", "120cm"] as const).map((breedte) => {
+                const allowed = breedtes.includes(breedte);
+                return (
+                  <OptionChip
+                    key={breedte}
+                    selected={o.wastafel.breedte === breedte}
+                    disabled={!allowed}
+                    onClick={() => patchOnderdeel("wastafel", { breedte })}
+                    label={breedte}
+                    description={allowed ? undefined : "Past niet"}
+                  />
+                );
+              })}
             </div>
+            {breedtes.length < 3 && (
+              <p className="mt-2 text-[11px] text-[var(--rc-muted)]">
+                Bij deze opstelling past max. {breedtes[breedtes.length - 1]}
+                — anders overlapt de wastafel met de douche.
+              </p>
+            )}
           </div>
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--rc-muted)]">
@@ -127,6 +148,14 @@ function OnderdeelEditor({ onderdeel }: { onderdeel: ConfigOnderdeelKey }) {
         </div>
       );
     case "douche":
+      if (!o.douche.aanwezig) {
+        return (
+          <p className="text-sm text-[var(--rc-muted)]">
+            Geen douche in deze opstelling. Kies hierboven “Alleen douche” of
+            “Bad + douche”.
+          </p>
+        );
+      }
       return (
         <div className="space-y-4">
           <div className="grid gap-2">
@@ -155,46 +184,54 @@ function OnderdeelEditor({ onderdeel }: { onderdeel: ConfigOnderdeelKey }) {
         </div>
       );
     case "bad":
+      if (!o.bad.aanwezig) {
+        return (
+          <p className="text-sm text-[var(--rc-muted)]">
+            Geen bad in deze opstelling. Kies “Alleen bad” of “Bad + douche”
+            {config.badkamerGrootte === "klein" ? " (bad + douche kan niet in klein)" : ""}.
+          </p>
+        );
+      }
       return (
-        <div className="space-y-4">
-          <ToggleRow
-            label="Bad aanwezig"
-            checked={o.bad.aanwezig}
-            onChange={(aanwezig) => patchOnderdeel("bad", { aanwezig })}
+        <div className="grid gap-2">
+          <OptionChip
+            selected={o.bad.type === "inbouw"}
+            onClick={() => patchOnderdeel("bad", { type: "inbouw" })}
+            label="Inbouw"
+            description="Ingetimmerd bad"
           />
-          {o.bad.aanwezig && (
-            <div className="grid gap-2">
-              <OptionChip
-                selected={o.bad.type === "inbouw"}
-                onClick={() => patchOnderdeel("bad", { type: "inbouw" })}
-                label="Inbouw"
-                description="Ingetimmerd bad"
-              />
-              <OptionChip
-                selected={o.bad.type === "vrijstaand"}
-                onClick={() => patchOnderdeel("bad", { type: "vrijstaand" })}
-                label="Vrijstaand"
-                description="Statement piece"
-              />
-            </div>
-          )}
+          <OptionChip
+            selected={o.bad.type === "vrijstaand"}
+            onClick={() => patchOnderdeel("bad", { type: "vrijstaand" })}
+            label="Vrijstaand"
+            description="Statement piece"
+          />
         </div>
       );
     case "wc":
       return (
-        <div className="grid gap-2">
-          <OptionChip
-            selected={o.wc.type === "staand"}
-            onClick={() => patchOnderdeel("wc", { type: "staand" })}
-            label="Staand"
-            description="Klassiek toilet"
+        <div className="space-y-4">
+          <ToggleRow
+            label="Toilet aanwezig"
+            checked={o.wc.aanwezig}
+            onChange={(aanwezig) => patchOnderdeel("wc", { aanwezig })}
           />
-          <OptionChip
-            selected={o.wc.type === "hangend"}
-            onClick={() => patchOnderdeel("wc", { type: "hangend" })}
-            label="Hangend"
-            description="Inbouwreservoir, makkelijk schoon"
-          />
+          {o.wc.aanwezig && (
+            <div className="grid gap-2">
+              <OptionChip
+                selected={o.wc.type === "staand"}
+                onClick={() => patchOnderdeel("wc", { type: "staand" })}
+                label="Staand"
+                description="Klassiek toilet"
+              />
+              <OptionChip
+                selected={o.wc.type === "hangend"}
+                onClick={() => patchOnderdeel("wc", { type: "hangend" })}
+                label="Hangend"
+                description="Inbouwreservoir, makkelijk schoon"
+              />
+            </div>
+          )}
         </div>
       );
     case "radiator":
@@ -220,8 +257,20 @@ function OnderdeelEditor({ onderdeel }: { onderdeel: ConfigOnderdeelKey }) {
 }
 
 export function ConfigPanel() {
-  const { activeOnderdeel, setActiveOnderdeel, config, setGrootte } =
-    useConfigurator();
+  const {
+    activeOnderdeel,
+    setActiveOnderdeel,
+    config,
+    setGrootte,
+    setOpstelling,
+  } = useConfigurator();
+
+  const opstellingen = allowedOpstellingen(config.badkamerGrootte);
+  const visibleOnderdelen = onderdeelOrder.filter((key) => {
+    if (key === "douche") return config.onderdelen.douche.aanwezig;
+    if (key === "bad") return config.onderdelen.bad.aanwezig;
+    return true;
+  });
 
   return (
     <div className="flex flex-col">
@@ -267,8 +316,44 @@ export function ConfigPanel() {
         </div>
       </div>
 
+      <div className="mb-4">
+        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--rc-muted)]">
+          Opstelling
+        </p>
+        <div className="grid gap-1.5">
+          {opstellingen.map((opstelling: NatteCelOpstelling) => {
+            const meta = opstellingMeta[opstelling];
+            const selected = config.opstelling === opstelling;
+            return (
+              <button
+                key={opstelling}
+                type="button"
+                onClick={() => setOpstelling(opstelling)}
+                className={`rounded-lg border px-3 py-2.5 text-left transition-colors ${
+                  selected
+                    ? "border-[var(--rc-accent)] bg-[var(--rc-accent-soft)]"
+                    : "border-[var(--rc-border)] bg-[var(--rc-surface)]/50 hover:border-[var(--rc-border-strong)]"
+                }`}
+              >
+                <span className="block text-xs font-semibold text-[var(--rc-ink)]">
+                  {meta.label}
+                </span>
+                <span className="block text-[11px] text-[var(--rc-muted)]">
+                  {meta.description}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {config.badkamerGrootte === "klein" && (
+          <p className="mt-1.5 text-[11px] text-[var(--rc-muted)]">
+            In een kleine badkamer past geen bad én douche tegelijk.
+          </p>
+        )}
+      </div>
+
       <div className="mb-4 flex flex-wrap gap-1.5">
-        {onderdeelOrder.map((key) => {
+        {visibleOnderdelen.map((key) => {
           const active = activeOnderdeel === key;
           return (
             <button
@@ -324,7 +409,7 @@ export function ConfigPanel() {
                 Selecteer een onderdeel
               </p>
               <p className="mt-1 max-w-[200px] text-xs text-[var(--rc-muted)]">
-                Tip: klik op wastafel, douche of tegels in het live ontwerp.
+                Tip: klik in het 3D-model of kies een categorie hierboven.
               </p>
             </motion.div>
           )}

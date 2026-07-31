@@ -80,7 +80,7 @@ export function BathroomScene() {
 
       <p className="pointer-events-none absolute bottom-4 left-1/2 z-10 hidden -translate-x-1/2 rounded-full border border-white/50 bg-white/80 px-3.5 py-1.5 text-xs text-[var(--rc-muted)] shadow-sm backdrop-blur-md sm:block">
         {interactive
-          ? "Klik een onderdeel — de camera loopt ernaartoe"
+          ? "Klik een onderdeel · scroll om in/uit te zoomen"
           : "Kies eerst de badkamergrootte in de sidebar"}
       </p>
     </div>

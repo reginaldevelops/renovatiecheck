@@ -58,26 +58,29 @@ export function calculateTotal(config: BadkamerConfig): PriceBreakdown {
     amount: kraan,
   });
 
-  const doucheMat = withOpslag(
-    onderdelen.douche.type === "inloopdouche" ? 1450 : 980,
-  );
-  lines.push({
-    id: "douche",
-    label:
-      onderdelen.douche.type === "inloopdouche"
-        ? "Inloopdouche + glas"
-        : "Douchecabine",
-    amount: doucheMat,
-  });
-
+  let doucheMat = 0;
   let douchekraan = 0;
-  if (onderdelen.douche.thermostaatkraan) {
-    douchekraan = withOpslag(265);
+  if (onderdelen.douche.aanwezig) {
+    doucheMat = withOpslag(
+      onderdelen.douche.type === "inloopdouche" ? 1450 : 980,
+    );
     lines.push({
-      id: "douchekraan",
-      label: "Thermostaatkraan douche",
-      amount: douchekraan,
+      id: "douche",
+      label:
+        onderdelen.douche.type === "inloopdouche"
+          ? "Inloopdouche + glas"
+          : "Douchecabine",
+      amount: doucheMat,
     });
+
+    if (onderdelen.douche.thermostaatkraan) {
+      douchekraan = withOpslag(265);
+      lines.push({
+        id: "douchekraan",
+        label: "Thermostaatkraan douche",
+        amount: douchekraan,
+      });
+    }
   }
 
   let badMat = 0;
@@ -91,15 +94,18 @@ export function calculateTotal(config: BadkamerConfig): PriceBreakdown {
     });
   }
 
-  const wcMat = withOpslag(onderdelen.wc.type === "hangend" ? 620 : 310);
-  lines.push({
-    id: "wc",
-    label:
-      onderdelen.wc.type === "hangend"
-        ? "Hangend toilet + inbouwreservoir"
-        : "Staand toilet",
-    amount: wcMat,
-  });
+  let wcMat = 0;
+  if (onderdelen.wc.aanwezig) {
+    wcMat = withOpslag(onderdelen.wc.type === "hangend" ? 620 : 310);
+    lines.push({
+      id: "wc",
+      label:
+        onderdelen.wc.type === "hangend"
+          ? "Hangend toilet + inbouwreservoir"
+          : "Staand toilet",
+      amount: wcMat,
+    });
+  }
 
   const radMat = withOpslag(onderdelen.radiator.type === "design" ? 780 : 290);
   lines.push({
@@ -138,10 +144,15 @@ export function calculateTotal(config: BadkamerConfig): PriceBreakdown {
     amount: tegelZetten,
   });
 
-  let loodgieterBase = 980;
-  loodgieterBase += onderdelen.douche.type === "inloopdouche" ? 420 : 260;
+  let loodgieterBase = 780;
+  if (onderdelen.douche.aanwezig) {
+    loodgieterBase +=
+      onderdelen.douche.type === "inloopdouche" ? 420 : 260;
+  }
   if (onderdelen.bad.aanwezig) loodgieterBase += 380;
-  if (onderdelen.wc.type === "hangend") loodgieterBase += 240;
+  if (onderdelen.wc.aanwezig) {
+    loodgieterBase += onderdelen.wc.type === "hangend" ? 240 : 140;
+  }
   if (onderdelen.wastafel.inbouwKraan) loodgieterBase += 180;
   const loodgieterswerk = withOpslag(loodgieterBase);
   lines.push({
@@ -158,12 +169,14 @@ export function calculateTotal(config: BadkamerConfig): PriceBreakdown {
         : 68;
 
   let extraUren = 0;
-  if (onderdelen.bad.aanwezig) extraUren += 6;
+  if (onderdelen.bad.aanwezig && onderdelen.douche.aanwezig) extraUren += 8;
+  else if (onderdelen.bad.aanwezig) extraUren += 6;
   if (onderdelen.wastafel.design === "luxe") extraUren += 3;
   if (onderdelen.vloerTegels.type === "visgraat") extraUren += 5;
   if (onderdelen.wandTegels.hoogte === "plafond") extraUren += 4;
+  if (!onderdelen.wc.aanwezig) extraUren -= 3;
 
-  const uren = basisUren + extraUren;
+  const uren = Math.max(28, basisUren + extraUren);
   const arbeid = uren * UURTARIEF;
   lines.push({
     id: "arbeid",
