@@ -55,6 +55,7 @@ function reducer(state: State, action: Action): State {
         ...state,
         config: { ...state.config, badkamerGrootte: action.grootte },
         step: "ontwerp",
+        activeOnderdeel: state.step === "grootte" ? "wastafel" : state.activeOnderdeel,
       };
     case "SET_ACTIVE":
       return { ...state, activeOnderdeel: action.key };

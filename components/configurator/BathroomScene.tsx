@@ -44,7 +44,7 @@ function PartButton({
           onSelect(id);
         }
       }}
-      className="cursor-pointer outline-none"
+      className="bathroom-part cursor-pointer outline-none"
       style={{ outline: "none" }}
     >
       {children}
@@ -177,6 +177,15 @@ export function BathroomScene() {
               transform={`translate(320 250) scale(${scale}) translate(-320 -250)`}
               style={{ transition: "transform 0.5s cubic-bezier(0.22,1,0.36,1)" }}
             >
+              {/* Ground shadow */}
+              <ellipse
+                cx="320"
+                cy="375"
+                rx="175"
+                ry="28"
+                fill="rgba(26,35,50,0.12)"
+              />
+
               {/* Floor */}
               <PartButton
                 id="vloerTegels"
